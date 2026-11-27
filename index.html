@@ -10,7 +10,6 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
     canvas#mcCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* НАЧАЛЕН ЕКРАН */
     #startOverlay {
       position: fixed; inset: 0; z-index: 40;
       background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 55%, #14532d 100%);
@@ -18,7 +17,7 @@
       padding: 20px; text-align: center; gap: 14px;
     }
     .mc-title {
-      font-size: 32px; font-weight: 900; letter-spacing: 1px; color: #fde047;
+      font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #fde047;
       text-shadow: 0 3px 0 #3f2e00, 0 6px 18px rgba(0,0,0,0.6);
     }
     .mc-ver {
@@ -35,7 +34,6 @@
     .btn-gold { background: #facc15; color: #1e1300; box-shadow: 0 4px 0 #a16207; }
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
 
-    /* ГОРЕН HUD */
     #hud {
       position: fixed; top: 8px; left: 10px; right: 10px; z-index: 15;
       display: none; justify-content: space-between; align-items: center; gap: 6px;
@@ -57,7 +55,6 @@
       padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* ДОЛЕН ИНВЕНТАР ЗА БЛОКОВЕ */
     #hotbar {
       position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 15;
       display: none; gap: 6px; background: rgba(15, 23, 42, 0.92);
@@ -69,7 +66,6 @@
     }
     .slot.active { border-color: #facc15; background: #2c2410; color: #fde047; }
 
-    /* МАГАЗИН (SHOP) */
     #shopModal {
       position: fixed; inset: 0; z-index: 45; display: none;
       background: rgba(9, 13, 22, 0.95); flex-direction: column; align-items: center;
@@ -95,7 +91,6 @@
     }
     .s-buy.owned { background: #22c55e; color: #052e16; }
 
-    /* КРАЙ НА ИГРАТА */
     #deadModal {
       position: fixed; inset: 0; z-index: 42; display: none;
       background: rgba(15, 23, 42, 0.92); flex-direction: column; align-items: center;
@@ -106,12 +101,11 @@
 </head>
 <body>
 
-<!-- НАЧАЛО НА ИГРАТА -->
 <div id="startOverlay">
   <div class="mc-ver">MINECRAFT BETA 2.1 VERSION</div>
   <div class="mc-title">MINECRAFT 2D SANDBOX</div>
   <p class="mc-desc">
-    Свят с небе, дървета, къщи, хора, животни и зомбита. Движи се с левия джойстик, удряй зомбита с <b>HIT</b>, слагай/чупи блокове с <b>BUILD / MINE</b> и харчи монети в <b>SHOP</b>.
+    Виждаш ръката и инструмента си отпред, чупиш дървета с <b>MINE</b>, строиш стени и къщи с <b>BUILD</b>, биеш зомбита с <b>HIT</b> и купуваш екстри в <b>SHOP</b>.
   </p>
   <div class="start-actions">
     <button class="btn btn-green" onclick="startWorld()">▶ НАЧАЛО НА ИГРАТА</button>
@@ -119,11 +113,11 @@
   </div>
 </div>
 
-<!-- ГОРЕН HUD -->
 <div id="hud">
   <div class="hud-group">
     <div class="pill hp-pill" id="hpText">❤ HP: 100</div>
     <div class="pill coins-pill" id="coinsText">🪙 120</div>
+    <div class="pill" id="resText">🪵 6 · 🧱 6</div>
     <div class="pill" id="timeText">☀ Ден</div>
   </div>
   <div class="hud-group">
@@ -132,14 +126,12 @@
   </div>
 </div>
 
-<!-- ДОЛЕН БАР ЗА БЛОКОВЕ -->
 <div id="hotbar">
   <button class="slot active" data-mat="wood" onclick="pickMat('wood', this)">🪵 Дърво</button>
-  <button class="slot" data-mat="brick" onclick="pickMat('brick', this)">🧱 Тухла</button>
-  <button class="slot" data-mat="leaf" onclick="pickMat('leaf', this)">🍃 Листа</button>
+  <button class="slot" data-mat="brick" onclick="pickMat('brick', this)">🧱 Стена</button>
+  <button class="slot" data-mat="house" onclick="pickMat('house', this)">🏠 Къща</button>
 </div>
 
-<!-- МАГАЗИН (SHOP) -->
 <div id="shopModal">
   <div class="shop-head">
     <div class="pill coins-pill" id="shopCoins">🪙 120</div>
@@ -148,7 +140,6 @@
   <div class="shop-grid" id="shopGrid"></div>
 </div>
 
-<!-- ЕКРАН ПРИ ПАДАНЕ НА HP -->
 <div id="deadModal">
   <h2>Зомбитата те повалиха!</h2>
   <p style="font-size:13px; color:#cbd5e1;">Можеш да се възродиш с пълно HP и да продължиш в света.</p>
@@ -177,7 +168,7 @@
     { id: 'sword_iron', name: 'Железен меч', cost: 80, dmgBonus: 18, hpBonus: 0, desc: 'Увеличава удара срещу зомбита с +18.' },
     { id: 'sword_dia',  name: 'Диамантен меч', cost: 180, dmgBonus: 36, hpBonus: 0, desc: 'Мощен удар с +36 щета.' },
     { id: 'armor_gold', name: 'Златна броня', cost: 120, dmgBonus: 0, hpBonus: 50, desc: 'Добавя +50 максимален живот (HP).' },
-    { id: 'pack_coins', name: 'Бонус 150 монети', cost: 0, dmgBonus: 0, hpBonus: 0, coinsGive: 150, desc: 'Безплатен тестов пакет монети за проба в магазина.' }
+    { id: 'pack_coins', name: 'Бонус 150 монети + ресурси', cost: 0, dmgBonus: 0, hpBonus: 0, coinsGive: 150, desc: 'Безплатен тестов пакет монети и материали за строеж.' }
   ];
 
   let gameRunning = false;
@@ -185,17 +176,50 @@
   let dayTimer = 0;
   let prevTime = 0;
   let coins = 120;
+  let woodCount = 6;
+  let brickCount = 6;
+  let swingAnim = 0;
   let ownedShop = {};
   let selectedMat = 'wood';
 
-  /* 0 = трева, 1 = пътека, 2 = дърво, 3 = листа, 4 = стена на къща, 5 = покрив */
+  /* 0 = трева, 1 = пътека, 2 = ствол дърво, 3 = листа, 4 = стена, 5 = покрив/под */
   let mapGrid = [];
-  let player = { x: 6 * TILE, y: 8 * TILE, r: 15, hp: 100, maxHp: 100, dmg: 22, spd: 210, dirX: 1, dirY: 0, hitCd: 0 };
+  let player = { x: 8 * TILE, y: 10 * TILE, r: 15, hp: 100, maxHp: 100, dmg: 22, spd: 210, dirX: 1, dirY: 0, hitCd: 0 };
   let villagers = [];
   let animals = [];
   let zombies = [];
   let cam = { x: 0, y: 0 };
   let joy = { active: false, id: null, bx: 95, by: H - 105, dx: 0, dy: 0 };
+
+  function placeHouseAt(c0, r0, w, h) {
+    for (let r = r0; r < r0 + h; r++) {
+      for (let c = c0; c < c0 + w; c++) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
+        if (r === r0 || r === r0 + h - 1 || c === c0 || c === c0 + w - 1) {
+          mapGrid[r][c] = 4;
+        } else {
+          mapGrid[r][c] = 5;
+        }
+      }
+    }
+    const doorC = Math.min(COLS - 1, c0 + Math.floor(w / 2));
+    const doorR = Math.min(ROWS - 1, r0 + h - 1);
+    mapGrid[doorR][doorC] = 1;
+  }
+
+  function placeTreeAt(tc, tr) {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = tr + dr, nc = tc + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          if (mapGrid[nr][nc] === 0 || mapGrid[nr][nc] === 1) mapGrid[nr][nc] = 3;
+        }
+      }
+    }
+    if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS) {
+      mapGrid[tr][tc] = 2;
+    }
+  }
 
   function buildWorld() {
     mapGrid = [];
@@ -207,79 +231,49 @@
       mapGrid.push(row);
     }
 
-    /* Къщи (стени и покрив) */
-    const houses = [
-      { c0: 5, r0: 4, w: 5, h: 4 },
-      { c0: 19, r0: 5, w: 6, h: 4 },
-      { c0: 21, r0: 16, w: 5, h: 4 }
-    ];
-    houses.forEach(function (hs) {
-      for (let r = hs.r0; r < hs.r0 + hs.h; r++) {
-        for (let c = hs.c0; c < hs.c0 + hs.w; c++) {
-          if (r === hs.r0 || r === hs.r0 + hs.h - 1 || c === hs.c0 || c === hs.c0 + hs.w - 1) {
-            mapGrid[r][c] = 4;
-          } else {
-            mapGrid[r][c] = 5;
-          }
-        }
-      }
-      /* Вход към къщата */
-      mapGrid[hs.r0 + hs.h - 1][hs.c0 + 2] = 1;
-    });
+    /* Къщи наблизо и из селото */
+    placeHouseAt(5, 5, 5, 4);
+    placeHouseAt(12, 5, 5, 4);
+    placeHouseAt(20, 6, 5, 4);
 
-    /* Дървета (ствол + листа наоколо) */
-    const trees = [
-      [3, 3], [11, 3], [16, 8], [8, 17], [13, 19], [28, 4], [30, 11], [27, 21], [4, 21]
-    ];
-    trees.forEach(function (pt) {
-      const tc = pt[0], tr = pt[1];
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          const nr = tr + dr, nc = tc + dc;
-          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-            if (mapGrid[nr][nc] === 0) mapGrid[nr][nc] = 3;
-          }
-        }
-      }
-      mapGrid[tr][tc] = 2;
-    });
+    /* Дървета наблизо до старта */
+    placeTreeAt(4, 9);
+    placeTreeAt(11, 10);
+    placeTreeAt(6, 14);
+    placeTreeAt(10, 15);
+    placeTreeAt(17, 11);
+    placeTreeAt(23, 13);
 
-    /* Хора (селяни) */
     villagers = [
-      { x: 10 * TILE, y: 11 * TILE, vx: 35, vy: 0, t: 1.5, shirt: '#38bdf8' },
-      { x: 18 * TILE, y: 11 * TILE, vx: -30, vy: 20, t: 2.0, shirt: '#a855f7' },
-      { x: 20 * TILE, y: 14 * TILE, vx: 25, vy: -15, t: 1.8, shirt: '#f97316' }
+      { x: 9.5 * TILE, y: 11.5 * TILE, vx: 32, vy: 0, t: 1.5, shirt: '#38bdf8' },
+      { x: 14.5 * TILE, y: 11.5 * TILE, vx: -30, vy: 18, t: 2.0, shirt: '#a855f7' }
     ];
 
-    /* Животни */
     animals = [
-      { x: 8 * TILE, y: 14 * TILE, vx: 40, vy: 15, t: 1.4, kind: 'pig', col: '#f472b6' },
-      { x: 15 * TILE, y: 15 * TILE, vx: -35, vy: -10, t: 1.7, kind: 'sheep', col: '#f8fafc' },
-      { x: 25 * TILE, y: 10 * TILE, vx: -25, vy: 25, t: 2.1, kind: 'pig', col: '#f472b6' }
+      { x: 7.5 * TILE, y: 13.5 * TILE, vx: 35, vy: 14, t: 1.4, kind: 'pig', col: '#f472b6' },
+      { x: 12.5 * TILE, y: 13.5 * TILE, vx: -32, vy: -10, t: 1.7, kind: 'sheep', col: '#f8fafc' }
     ];
 
-    /* Зомбита */
     zombies = [];
-    for (let i = 0; i < 5; i++) spawnZombie();
+    for (let i = 0; i < 4; i++) spawnZombie();
   }
 
   function spawnZombie() {
     const spots = [
-      [31 * TILE, 5 * TILE],
-      [31 * TILE, 20 * TILE],
-      [14 * TILE, 22 * TILE],
-      [26 * TILE, 22 * TILE],
-      [29 * TILE, 14 * TILE]
+      [15 * TILE, 9.5 * TILE],
+      [18 * TILE, 14 * TILE],
+      [25 * TILE, 8 * TILE],
+      [24 * TILE, 17 * TILE]
     ];
     const sp = spots[Math.floor(Math.random() * spots.length)];
     zombies.push({
-      x: sp[0] + (Math.random() * 40 - 20),
-      y: sp[1] + (Math.random() * 40 - 20),
+      x: sp[0] + (Math.random() * 24 - 12),
+      y: sp[1] + (Math.random() * 24 - 12),
       r: 15,
       hp: 50,
       maxHp: 50,
-      spd: 78,
-      atkCd: 0.8
+      spd: 74,
+      atkCd: 0.9
     });
   }
 
@@ -288,9 +282,11 @@
     document.getElementById('hud').style.display = 'flex';
     document.getElementById('hotbar').style.display = 'flex';
     buildWorld();
-    player.x = 6 * TILE;
-    player.y = 10 * TILE;
+    player.x = 8.5 * TILE;
+    player.y = 11.5 * TILE;
     player.hp = player.maxHp;
+    woodCount = 6;
+    brickCount = 6;
     gameRunning = true;
     prevTime = performance.now();
     requestAnimationFrame(loop);
@@ -334,6 +330,8 @@
     if (!it) return;
     if (it.coinsGive) {
       coins += it.coinsGive;
+      woodCount += 6;
+      brickCount += 6;
       updateHud();
       openShop();
       return;
@@ -357,17 +355,17 @@
   function respawnPlayer() {
     document.getElementById('deadModal').style.display = 'none';
     player.hp = player.maxHp;
-    player.x = 6 * TILE;
-    player.y = 10 * TILE;
+    player.x = 8.5 * TILE;
+    player.y = 11.5 * TILE;
     gameRunning = true;
     prevTime = performance.now();
     requestAnimationFrame(loop);
   }
 
   function getActionButtons() {
-    const rx = W - 76, ry = H - 102;
+    const rx = W - 76, ry = H - 108;
     return [
-      { id: 'hit',   label: 'HIT',   x: rx,      y: ry,      r: 34, col: '#ef4444' },
+      { id: 'hit',   label: 'HIT',   x: rx,      y: ry,      r: 33, col: '#ef4444' },
       { id: 'build', label: 'BUILD', x: rx - 78, y: ry + 8,  r: 27, col: '#22c55e' },
       { id: 'mine',  label: 'MINE',  x: rx - 56, y: ry - 62, r: 27, col: '#38bdf8' }
     ];
@@ -375,12 +373,14 @@
 
   function doAction(id) {
     if (!gameRunning || player.hp <= 0) return;
+    swingAnim = 1.0;
+
     if (id === 'hit') {
       if (player.hitCd > 0) return;
-      player.hitCd = 0.35;
+      player.hitCd = 0.32;
       for (let i = zombies.length - 1; i >= 0; i--) {
         const z = zombies[i];
-        if (Math.hypot(z.x - player.x, z.y - player.y) <= 78) {
+        if (Math.hypot(z.x - player.x, z.y - player.y) <= 82) {
           z.hp -= player.dmg;
           z.x += player.dirX * 18;
           z.y += player.dirY * 18;
@@ -395,16 +395,40 @@
     } else if (id === 'build') {
       const tx = Math.floor((player.x + player.dirX * TILE) / TILE);
       const ty = Math.floor((player.y + player.dirY * TILE) / TILE);
-      if (ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
-        mapGrid[ty][tx] = (selectedMat === 'brick') ? 4 : (selectedMat === 'leaf' ? 3 : 2);
+      if (selectedMat === 'house') {
+        if (brickCount >= 4 && woodCount >= 2) {
+          brickCount -= 4;
+          woodCount -= 2;
+          placeHouseAt(tx - 1, ty - 1, 4, 4);
+        }
+      } else if (selectedMat === 'brick') {
+        if (brickCount > 0 && ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+          brickCount--;
+          mapGrid[ty][tx] = 4;
+        }
+      } else {
+        if (woodCount > 0 && ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+          woodCount--;
+          mapGrid[ty][tx] = 2;
+        }
       }
+      updateHud();
     } else if (id === 'mine') {
       const tx = Math.floor((player.x + player.dirX * TILE) / TILE);
       const ty = Math.floor((player.y + player.dirY * TILE) / TILE);
-      if (ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS && mapGrid[ty][tx] >= 2) {
-        mapGrid[ty][tx] = 0;
-        coins += 5;
-        updateHud();
+      if (ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+        const t = mapGrid[ty][tx];
+        if (t === 2 || t === 3) {
+          mapGrid[ty][tx] = 0;
+          woodCount += 2;
+          coins += 5;
+          updateHud();
+        } else if (t === 4 || t === 5) {
+          mapGrid[ty][tx] = 0;
+          brickCount += 2;
+          coins += 5;
+          updateHud();
+        }
       }
     }
   }
@@ -458,12 +482,13 @@
     const c = Math.floor(px / TILE);
     const r = Math.floor(py / TILE);
     if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
-    return mapGrid[r][c] === 4; /* стената на къща е твърда */
+    return mapGrid[r][c] === 4;
   }
 
   function updateHud() {
     document.getElementById('hpText').textContent = '❤ HP: ' + Math.max(0, Math.ceil(player.hp));
     document.getElementById('coinsText').textContent = '🪙 ' + coins;
+    document.getElementById('resText').textContent = '🪵 ' + woodCount + ' · 🧱 ' + brickCount;
   }
 
   function loop(now) {
@@ -471,6 +496,7 @@
     const dt = Math.min(0.05, (now - prevTime) / 1000);
     prevTime = now;
 
+    swingAnim = Math.max(0, swingAnim - dt * 4.5);
     dayTimer += dt;
     if (dayTimer > 35) {
       dayTimer = 0;
@@ -488,13 +514,12 @@
       if (!isSolidAt(player.x, ny)) player.y = ny;
     }
 
-    /* Движение на хора и животни */
     villagers.concat(animals).forEach(function (ent) {
       ent.t -= dt;
       if (ent.t <= 0) {
         ent.t = 1.2 + Math.random() * 2;
         const ang = Math.random() * Math.PI * 2;
-        const spd = ent.shirt ? 34 : 38;
+        const spd = ent.shirt ? 30 : 35;
         ent.vx = Math.cos(ang) * spd;
         ent.vy = Math.sin(ang) * spd;
       }
@@ -504,7 +529,6 @@
       if (!isSolidAt(ent.x, ny)) ent.y = ny;
     });
 
-    /* Зомбита гонят играча */
     zombies.forEach(function (z) {
       z.atkCd = Math.max(0, z.atkCd - dt);
       const dx = player.x - z.x;
@@ -555,6 +579,28 @@
     ctx.restore();
   }
 
+  function drawFirstPersonHand() {
+    const hx = W * 0.72;
+    const hy = H - 54 - swingAnim * 26;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(-0.35 - swingAnim * 0.45);
+
+    /* Меч / инструмент в ръката */
+    ctx.fillStyle = ownedShop.sword_dia ? '#38bdf8' : (ownedShop.sword_iron ? '#e2e8f0' : '#d97706');
+    ctx.fillRect(-8, -72, 16, 46);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(-16, -28, 32, 7);
+
+    /* Ръка на играча */
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(-14, -22, 28, 68);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-14, -22, 28, 68);
+    ctx.restore();
+  }
+
   function renderWorld() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
@@ -564,12 +610,12 @@
       for (let c = 0; c < COLS; c++) {
         const t = mapGrid[r][c];
         const x = c * TILE, y = r * TILE;
-        if (t === 1) ctx.fillStyle = '#a16207';       /* пътека */
-        else if (t === 2) ctx.fillStyle = '#78350f';  /* дърво */
-        else if (t === 3) ctx.fillStyle = '#15803d';  /* листа */
-        else if (t === 4) ctx.fillStyle = '#991b1b';  /* стена на къща */
-        else if (t === 5) ctx.fillStyle = '#b45309';  /* покрив/под */
-        else ctx.fillStyle = (r + c) % 2 === 0 ? '#22c55e' : '#16a34a'; /* трева */
+        if (t === 1) ctx.fillStyle = '#a16207';
+        else if (t === 2) ctx.fillStyle = '#78350f';
+        else if (t === 3) ctx.fillStyle = '#15803d';
+        else if (t === 4) ctx.fillStyle = '#991b1b';
+        else if (t === 5) ctx.fillStyle = '#b45309';
+        else ctx.fillStyle = (r + c) % 2 === 0 ? '#22c55e' : '#16a34a';
 
         ctx.fillRect(x, y, TILE, TILE);
         ctx.strokeStyle = 'rgba(0,0,0,0.16)';
@@ -577,7 +623,6 @@
       }
     }
 
-    /* Животни */
     animals.forEach(function (a) {
       ctx.save();
       ctx.translate(a.x, a.y);
@@ -588,29 +633,26 @@
       ctx.restore();
     });
 
-    /* Хора */
     villagers.forEach(function (v) {
       drawBlockEntity(v.x, v.y, '#fcd34d', v.shirt, 'Villager');
     });
 
-    /* Зомбита */
     zombies.forEach(function (z) {
       drawBlockEntity(z.x, z.y, '#4ade80', '#1d4ed8', 'Zombie');
     });
 
-    /* Играч */
     drawBlockEntity(player.x, player.y, '#fde68a', '#2563eb', 'YOU');
 
     ctx.restore();
 
-    /* Небе / нощен тон отгоре */
     if (isNight) {
       ctx.fillStyle = 'rgba(15, 23, 60, 0.36)';
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* Джойстик и бутони */
     if (gameRunning) {
+      drawFirstPersonHand();
+
       ctx.beginPath(); ctx.arc(joy.bx, joy.by, 46, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
       ctx.beginPath(); ctx.arc(joy.bx + joy.dx * 38, joy.by + joy.dy * 38, 20, 0, Math.PI * 2);
